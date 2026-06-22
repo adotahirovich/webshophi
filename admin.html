@@ -12,7 +12,7 @@
 </head>
 <body class="admin-body">
 
-<!-- LOGIN -->
+<!-- ===== LOGIN ===== -->
 <div id="login-screen" class="admin-login">
   <div class="login-card">
     <img src="/hiscc.jpg" alt="Hareem Istanbul" class="login-logo-img" />
@@ -30,17 +30,16 @@
         <label for="login-password">Lozinka</label>
         <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
       </div>
-      <button type="submit" class="btn btn-primary btn--full" id="login-btn" style="margin-top:8px;">
-        Prijavi se
-      </button>
+      <button type="submit" class="btn btn-primary btn--full" id="login-btn" style="margin-top:8px;">Prijavi se</button>
     </form>
   </div>
 </div>
 
-<!-- DASHBOARD -->
+<!-- ===== DASHBOARD ===== -->
 <div id="admin-screen" style="display:none;">
   <div class="admin-layout">
 
+    <!-- SIDEBAR -->
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
         <img src="/hiscc.jpg" alt="" class="sidebar-brand-img" />
@@ -50,7 +49,11 @@
         </div>
       </div>
       <nav class="sidebar-nav">
-        <div class="sidebar-nav-item active" data-tab="orders">
+        <div class="sidebar-nav-item active" data-tab="dashboard">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+          Dashboard
+        </div>
+        <div class="sidebar-nav-item" data-tab="orders">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
           Narudžbe
         </div>
@@ -72,16 +75,53 @@
       </div>
     </aside>
 
+    <!-- MAIN -->
     <main class="admin-main">
       <div class="admin-topbar">
-        <h1 id="topbar-title">Narudžbe</h1>
+        <h1 id="topbar-title">Dashboard</h1>
+        <a href="/" target="_blank" style="font-size:0.8rem;color:var(--color-text-muted);display:flex;align-items:center;gap:5px;">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>
+          Pogledaj shop
+        </a>
       </div>
 
       <div class="admin-content">
 
+        <!-- DASHBOARD TAB -->
+        <div class="admin-tab active" id="tab-dashboard">
+          <div class="ds-stats">
+            <div class="stat-card">
+              <div class="stat-card__label">Ukupno proizvoda</div>
+              <div class="stat-card__value" id="ds-total-products">–</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__label">Ukupno narudžbi</div>
+              <div class="stat-card__value" id="ds-total-orders">–</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__label">Ukupni prihod</div>
+              <div class="stat-card__value" id="ds-revenue">–</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card__label">Narudžbe danas</div>
+              <div class="stat-card__value" id="ds-today">–</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap;">
+            <div class="ds-recent" style="grid-column:1/-1;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <h3>Posljednje narudžbe</h3>
+                <button class="btn btn-outline" style="padding:6px 14px;font-size:0.78rem;" onclick="document.querySelector('[data-tab=orders]').click()">Sve narudžbe</button>
+              </div>
+              <div id="ds-recent-orders"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- ORDERS TAB -->
-        <div class="admin-tab active" id="tab-orders">
-          <div class="stats-grid">
+        <div class="admin-tab" id="tab-orders">
+          <div class="stats-grid" style="margin-bottom:24px;">
             <div class="stat-card">
               <div class="stat-card__label">Ukupno narudžbi</div>
               <div class="stat-card__value" id="stat-total-orders">–</div>
@@ -103,6 +143,10 @@
           <div class="table-wrap">
             <div class="table-header">
               <h3>Svi proizvodi</h3>
+              <button class="btn btn-primary" style="padding:8px 16px;font-size:0.82rem;" onclick="document.querySelector('[data-tab=add-product]').click()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:14px;height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                Dodaj proizvod
+              </button>
             </div>
             <div style="overflow-x:auto;">
               <table>
@@ -124,8 +168,7 @@
         <!-- ADD PRODUCT TAB -->
         <div class="admin-tab" id="tab-add-product">
           <div class="admin-form-card">
-            <h3 id="product-form-title">Dodaj novi proizvod</h3>
-            <input type="hidden" id="edit-product-id" />
+            <h3>Dodaj novi proizvod</h3>
             <div class="admin-form-grid">
               <div class="form-group">
                 <label for="p-name">Naziv *</label>
@@ -149,26 +192,27 @@
               </div>
             </div>
 
-            <div class="form-group" style="margin-top:8px;">
-              <label>Slike proizvoda</label>
-              <div class="image-upload-area" id="upload-area">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
-                <p>Kliknite ili prevucite slike ovdje</p>
-                <span>PNG, JPG, WEBP – maks. 5MB po slici</span>
-                <input type="file" id="image-input" multiple accept="image/*" style="display:none;" />
+            <!-- IMAGE PICKER -->
+            <div class="form-group" style="margin-top:12px;grid-column:1/-1;">
+              <label style="display:block;margin-bottom:6px;">Odaberite slike</label>
+              <div class="img-picker-hint">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+                Kliknite na sliku za odabir. Slike se nalaze u <code>/public/images/</code> folderu.
               </div>
-              <div class="upload-progress" id="upload-progress">
-                <div class="upload-progress-bar" id="upload-progress-bar"></div>
+              <div class="img-picker-grid" id="add-img-picker"></div>
+              <div style="margin-top:10px;">
+                <label style="font-size:0.78rem;color:var(--color-text-muted);display:block;margin-bottom:6px;">Odabrane slike (kliknite × za uklanjanje):</label>
+                <div class="selected-preview-row image-preview-grid" id="add-img-preview">
+                  <p style="font-size:0.8rem;color:var(--color-text-light);">Nema odabranih slika</p>
+                </div>
               </div>
-              <div class="image-preview-grid" id="image-preview-grid"></div>
             </div>
 
-            <div style="display:flex;gap:11px;margin-top:10px;">
+            <div style="display:flex;gap:11px;margin-top:16px;">
               <button class="btn btn-primary" id="save-product-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:15px;height:15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                <span id="save-product-label">Dodaj proizvod</span>
+                Dodaj proizvod
               </button>
-              <button class="btn btn-outline" id="cancel-edit-btn" style="display:none;">Otkaži</button>
             </div>
           </div>
         </div>
@@ -180,7 +224,7 @@
 
 <!-- EDIT MODAL -->
 <div class="modal-overlay" id="edit-modal">
-  <div class="modal">
+  <div class="modal" style="max-width:620px;">
     <div class="modal-header">
       <h3>Uredi proizvod</h3>
       <button class="modal-close" id="close-edit-modal">
@@ -188,19 +232,19 @@
       </button>
     </div>
     <input type="hidden" id="modal-product-id" />
-    <div class="form-group">
-      <label>Naziv</label>
-      <input type="text" id="modal-name" class="form-control" />
-    </div>
-    <div class="form-group">
-      <label>Cijena (KM)</label>
-      <input type="number" id="modal-price" class="form-control" step="0.01" min="0" />
-    </div>
-    <div class="form-group">
-      <label>Opis</label>
-      <textarea id="modal-desc" class="form-control" rows="3"></textarea>
-    </div>
-    <div class="form-row">
+    <div class="admin-form-grid">
+      <div class="form-group">
+        <label>Naziv *</label>
+        <input type="text" id="modal-name" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>Cijena (KM) *</label>
+        <input type="number" id="modal-price" class="form-control" step="0.01" min="0" />
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label>Opis</label>
+        <textarea id="modal-desc" class="form-control" rows="3"></textarea>
+      </div>
       <div class="form-group">
         <label>Zaliha</label>
         <input type="number" id="modal-stock" class="form-control" min="0" />
@@ -210,20 +254,13 @@
         <input type="text" id="modal-category" class="form-control" />
       </div>
     </div>
-    <div class="form-group">
-      <label>Dodaj nove slike</label>
-      <div class="image-upload-area" id="modal-upload-area" style="padding:18px;">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:26px;height:26px;margin-bottom:5px;"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
-        <p style="font-size:0.8rem;">Kliknite za upload</p>
-        <input type="file" id="modal-image-input" multiple accept="image/*" style="display:none;" />
+    <div class="form-group" style="margin-top:10px;">
+      <label style="display:block;margin-bottom:6px;">Slike (kliknite za odabir / deodabir)</label>
+      <div class="img-picker-grid" id="edit-img-picker"></div>
+      <div style="margin-top:10px;">
+        <label style="font-size:0.78rem;color:var(--color-text-muted);display:block;margin-bottom:6px;">Odabrane slike:</label>
+        <div class="selected-preview-row image-preview-grid" id="edit-img-preview"></div>
       </div>
-      <div class="upload-progress" id="modal-upload-progress">
-        <div class="upload-progress-bar" id="modal-upload-progress-bar"></div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label style="display:block;margin-bottom:8px;">Slike (kliknite × za brisanje)</label>
-      <div class="image-preview-grid" id="modal-images-grid"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" id="close-edit-modal-2">Otkaži</button>
@@ -241,7 +278,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
     </div>
-    <p style="color:var(--color-text-muted);font-size:0.88rem;line-height:1.6;">Jeste li sigurni da želite obrisati ovaj proizvod? Ova akcija je nepovratna — sve slike će biti trajno obrisane.</p>
+    <p style="color:var(--color-text-muted);font-size:0.88rem;line-height:1.65;">
+      Jeste li sigurni da želite obrisati ovaj proizvod? Ova akcija je nepovratna.
+    </p>
     <input type="hidden" id="delete-product-id" />
     <div class="modal-footer">
       <button class="btn btn-outline" id="cancel-delete-btn">Otkaži</button>
