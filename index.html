@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hareem Istanbul – Luxury Fragrances & Home Scents</title>
+  <meta name="description" content="Luksuzni parfemi i mirisni doživljaji. Za tijelo, dom i svakodnevne rituale. SCC Sarajevo, II sprat." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+
+<header class="site-header" id="site-header">
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="nav__logo">
+        <img src="/hiscc.jpg" alt="Hareem Istanbul" class="nav__logo-img" />
+        <div class="nav__logo-text">
+          <span class="nav__logo-main">Hareem Istanbul</span>
+          <span class="nav__logo-sub">Luxury Fragrances</span>
+        </div>
+      </a>
+      <ul class="nav__links">
+        <li><a href="/">Proizvodi</a></li>
+        <li><a href="/cart.html">Korpa</a></li>
+      </ul>
+      <div class="nav__actions">
+        <a href="/cart.html" class="nav__cart-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.863-7.158a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" /></svg>
+          Korpa
+          <span id="cart-badge">0</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <img src="/hiscc.jpg" alt="Hareem Istanbul" class="hero__logo" />
+    <span class="hero__eyebrow">Luxury Fragrances & Home Scents</span>
+    <h1 class="hero__title heading-serif">Miris koji ostaje<br>u sjećanju</h1>
+    <p class="hero__sub">Za tijelo, dom i svakodnevne rituale. Svaki parfem je priča za sebe — vaša koža je posljednji sastojak.</p>
+    <span class="hero__location">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+      SCC Sarajevo, II sprat
+    </span>
+  </div>
+</section>
+
+<section class="products-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title heading-serif">Naši <span>Proizvodi</span></h2>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all">Sve</button>
+      </div>
+    </div>
+    <div class="products-grid" id="products-grid">
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+    <div id="no-products" class="empty-state" style="display:none;">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
+      <h3>Nema proizvoda</h3>
+      <p>Trenutno nema dostupnih proizvoda. Admin može dodati proizvode putem admin panela.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <img src="/hiscc.jpg" alt="" class="footer-logo-img" />
+    <div class="footer-logo-name">Hareem Istanbul</div>
+    <div class="footer-sub">Luxury Fragrances & Home Scents</div>
+    <div class="footer-tagline">Ab Imo Pectore</div>
+    <div class="footer-location">📍 SCC Sarajevo, II sprat &nbsp;|&nbsp; Bosna i Hercegovina 71000</div>
+    <ul class="footer-links">
+      <li><a href="/">Početna</a></li>
+      <li><a href="/cart.html">Korpa</a></li>
+      <li><a href="/admin.html">Admin</a></li>
+    </ul>
+    <p class="footer-copy">&copy; 2024 Hareem Istanbul. Sva prava zadržana.</p>
+  </div>
+</footer>
+
+<script type="module" src="/js/index.js"></script>
+</body>
+</html>
