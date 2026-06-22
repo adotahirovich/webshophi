@@ -1,4 +1,7 @@
 import { updateCartBadge } from "./cart.js";
+import { initNav } from "./nav.js";
+
+export { initNav };
 
 export function formatPrice(price) {
   return new Intl.NumberFormat("bs-BA", { style: "currency", currency: "BAM", minimumFractionDigits: 2 }).format(price);
@@ -35,8 +38,8 @@ export function escapeHtml(str) {
   return d.innerHTML;
 }
 
+// Legacy alias used by older pages
 export function initScrollHeader() {
-  const header = document.getElementById("site-header");
-  if (!header) return;
-  window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 10), { passive: true });
+  initNav();
+  updateCartBadge();
 }

@@ -14,17 +14,59 @@ let allProducts = [];
 let activeFilter = "all";
 
 async function loadProducts() {
+  // Abort early if Firebase config is still placeholder
+  if (isFirebasePlaceholder()) {
+    grid.innerHTML = "";
+    showConfigWarning();
+    return;
+  }
+
+  // Set a 8s timeout so we don't wait forever on bad config
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error("timeout")), 8000)
+  );
+
   try {
     const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
-    const snap = await getDocs(q);
+    const snap = await Promise.race([getDocs(q), timeout]);
     allProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     buildFilters();
     renderProducts(allProducts);
   } catch (err) {
     console.error("Greška:", err);
     grid.innerHTML = "";
-    noProducts.style.display = "block";
+    if (err.message === "timeout" || err.code === "unavailable" || err.code === "permission-denied") {
+      showConfigWarning();
+    } else {
+      noProducts.style.display = "block";
+    }
   }
+}
+
+function isFirebasePlaceholder() {
+  // Detect if someone forgot to replace the placeholder config
+  try {
+    const app = db.app;
+    return app.options.apiKey === "YOUR_API_KEY" || !app.options.projectId || app.options.projectId === "YOUR_PROJECT_ID";
+  } catch { return false; }
+}
+
+function showConfigWarning() {
+  grid.innerHTML = `
+    <div style="grid-column:1/-1;">
+      <div style="background:#fff8e6;border:1.5px solid #f0c040;border-radius:16px;padding:32px;text-align:center;max-width:560px;margin:0 auto;">
+        <div style="font-size:2rem;margin-bottom:12px;">🔧</div>
+        <h3 style="font-family:var(--font-serif);font-size:1.3rem;margin-bottom:10px;">Firebase nije konfigurisan</h3>
+        <p style="color:var(--color-text-muted);font-size:0.88rem;line-height:1.7;margin-bottom:16px;">
+          Da bi shop radio, potrebno je unijeti Firebase config.<br>
+          Otvori fajl <code style="background:#f4f2ee;padding:2px 7px;border-radius:4px;font-size:0.82rem;">js/firebase-config.js</code> i zamijeni placeholder vrijednosti sa stvarnim Firebase projektom.
+        </p>
+        <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;background:var(--color-primary);color:#fff;border-radius:10px;font-size:0.85rem;font-weight:600;">
+          Otvori Firebase Console
+        </a>
+      </div>
+    </div>
+  `;
 }
 
 function buildFilters() {

@@ -11,13 +11,17 @@ const productId = params.get("id");
 if (!productId) { window.location.href = "/"; }
 
 async function loadProduct() {
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000));
   try {
-    const snap = await getDoc(doc(db, "products", productId));
+    const snap = await Promise.race([getDoc(doc(db, "products", productId)), timeout]);
     if (!snap.exists()) { window.location.href = "/"; return; }
     renderProduct({ id: snap.id, ...snap.data() });
   } catch (err) {
     console.error(err);
-    document.getElementById("product-content").innerHTML = `<div class="empty-state"><h3>Greška pri učitavanju</h3><p>Pokušajte ponovo.</p></div>`;
+    const isConfigErr = !db.app.options.apiKey || db.app.options.apiKey === "YOUR_API_KEY";
+    document.getElementById("product-content").innerHTML = isConfigErr
+      ? `<div class="empty-state"><h3>Firebase nije konfigurisan</h3><p>Otvori <code>js/firebase-config.js</code> i unesi pravi Firebase config.</p></div>`
+      : `<div class="empty-state"><h3>Greška pri učitavanju</h3><p>Pokušajte ponovo.</p></div>`;
   }
 }
 

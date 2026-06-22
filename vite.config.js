@@ -8,7 +8,9 @@ export default defineConfig({
         product: "product.html",
         cart: "cart.html",
         checkout: "checkout.html",
-        admin: "admin.html"
+        admin: "admin.html",
+        about: "about.html",
+        contact: "contact.html"
       }
     }
   }
