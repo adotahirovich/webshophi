@@ -2,6 +2,7 @@ import { db } from "./firebase-config.js";
 import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { addToCart, updateCartBadge } from "./cart.js";
 import { formatPrice, showToast, escapeHtml, initScrollHeader } from "./utils.js";
+import { localProducts } from "./local-products.js";
 
 initScrollHeader();
 updateCartBadge();
@@ -75,8 +76,9 @@ let activeFilter = "all";
 async function loadProducts() {
   // Abort early if Firebase config is still placeholder
   if (isFirebasePlaceholder()) {
-    grid.innerHTML = "";
-    showConfigWarning();
+    allProducts = localProducts;
+    buildFilters();
+    renderProducts(allProducts);
     return;
   }
 
@@ -95,7 +97,9 @@ async function loadProducts() {
     console.error("Greška:", err);
     grid.innerHTML = "";
     if (err.message === "timeout" || err.code === "unavailable" || err.code === "permission-denied") {
-      showConfigWarning();
+      allProducts = localProducts;
+      buildFilters();
+      renderProducts(allProducts);
     } else {
       noProducts.style.display = "block";
     }
@@ -171,7 +175,7 @@ function createCard(p, index = 0) {
   card.style.setProperty("--card-index", index);
   card.innerHTML = `
     <div class="product-card__image-wrap">
-      <span class="product-card__brand">Hareem Istanbul</span>
+      <span class="product-card__brand"><img src="/hiscc.jpg" alt="" /> Hareem Istanbul</span>
       ${outOfStock ? '<span class="product-card__badge badge--out">Nema na zalihi</span>' : lowStock ? '<span class="product-card__badge badge--low">Malo na zalihi</span>' : isNew ? '<span class="product-card__badge badge--new">Novo</span>' : ""}
       <img src="${escapeHtml(p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" loading="lazy"
         onerror="this.style.display='none';this.parentElement.style.background='var(--color-bg-muted)'" />
@@ -187,6 +191,20 @@ function createCard(p, index = 0) {
       </div>
     </div>
   `;
+
+  card.addEventListener("pointermove", e => {
+    const bounds = card.getBoundingClientRect();
+    const x = (e.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (e.clientY - bounds.top) / bounds.height - 0.5;
+    card.style.setProperty("--image-rotate-y", `${x * 12}deg`);
+    card.style.setProperty("--image-rotate-x", `${y * -12}deg`);
+    card.style.setProperty("--image-scale", "1.07");
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.setProperty("--image-rotate-y", "0deg");
+    card.style.setProperty("--image-rotate-x", "0deg");
+    card.style.setProperty("--image-scale", "1");
+  });
 
   card.addEventListener("click", (e) => {
     if (e.target.closest(".product-card__add")) {

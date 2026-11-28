@@ -2,6 +2,7 @@ import { db } from "./firebase-config.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { addToCart, updateCartBadge } from "./cart.js";
 import { formatPrice, showToast, escapeHtml, initScrollHeader } from "./utils.js";
+import { localProducts } from "./local-products.js";
 
 initScrollHeader();
 updateCartBadge();
@@ -11,6 +12,11 @@ const productId = params.get("id");
 if (!productId) { window.location.href = "/"; }
 
 async function loadProduct() {
+  const localProduct = localProducts.find(product => product.id === productId);
+  if (localProduct) {
+    renderProduct(localProduct);
+    return;
+  }
   const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000));
   try {
     const snap = await Promise.race([getDoc(doc(db, "products", productId)), timeout]);
@@ -18,10 +24,12 @@ async function loadProduct() {
     renderProduct({ id: snap.id, ...snap.data() });
   } catch (err) {
     console.error(err);
-    const isConfigErr = !db.app.options.apiKey || db.app.options.apiKey === "YOUR_API_KEY";
-    document.getElementById("product-content").innerHTML = isConfigErr
-      ? `<div class="empty-state"><h3>Firebase nije konfigurisan</h3><p>Otvori <code>js/firebase-config.js</code> i unesi pravi Firebase config.</p></div>`
-      : `<div class="empty-state"><h3>Greška pri učitavanju</h3><p>Pokušajte ponovo.</p></div>`;
+    const localFallback = localProducts.find(product => product.id === productId);
+    if (localFallback) {
+      renderProduct(localFallback);
+      return;
+    }
+    document.getElementById("product-content").innerHTML = `<div class="empty-state"><h3>Proizvod nije pronađen</h3><p>Vratite se na kolekciju Hareem Istanbul.</p></div>`;
   }
 }
 
