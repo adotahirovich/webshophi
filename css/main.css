@@ -311,21 +311,57 @@ input, textarea, select { font-family: inherit; }
 
 /* ===== PRODUCT CARD ===== */
 .product-card {
+  --card-index: 0;
   background: var(--color-surface); border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-light); overflow: hidden;
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
   cursor: pointer; display: flex; flex-direction: column;
+  opacity: 0; transform: translateY(34px) rotateX(8deg) scale(0.96);
+  transform-origin: center bottom; perspective: 900px;
 }
-.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.product-card--visible { animation: cardAssemble 0.8s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--card-index) * 90ms); }
+.product-card:hover { transform: translateY(-7px) !important; box-shadow: var(--shadow-lg); border-color: rgba(201,169,110,0.55); }
+@keyframes cardAssemble {
+  0% { opacity: 0; transform: translateY(34px) rotateX(8deg) scale(0.96); }
+  65% { opacity: 1; transform: translateY(-5px) rotateX(0) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
+}
 
 .product-card__image-wrap {
   position: relative; aspect-ratio: 1 / 1.1;
   overflow: hidden; background: var(--color-bg-muted);
 }
-.product-card__image-wrap img {
-  width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;
+.product-card__image-wrap::before {
+  content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: -80%; width: 42%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,0.7), transparent);
+  transform: skewX(-18deg); pointer-events: none;
 }
-.product-card:hover .product-card__image-wrap img { transform: scale(1.05); }
+.product-card--visible .product-card__image-wrap::before { animation: productShine 1.2s ease 0.35s forwards; }
+@keyframes productShine { to { left: 140%; } }
+.product-card__image-wrap img {
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transform: scale(0.82) rotate(-3deg);
+  transition: transform 0.5s cubic-bezier(.2,.8,.2,1), opacity 0.5s ease;
+}
+.product-card--visible .product-card__image-wrap img { animation: productImageReveal 0.75s cubic-bezier(.2,.8,.2,1) calc(var(--card-index) * 90ms + 120ms) forwards; }
+@keyframes productImageReveal {
+  0% { opacity: 0; transform: scale(0.82) rotate(-3deg); }
+  70% { opacity: 1; transform: scale(1.04) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.product-card:hover .product-card__image-wrap img { transform: scale(1.06) rotate(1deg); }
+.product-card__brand {
+  position: absolute; z-index: 3; left: 13px; bottom: 13px; padding: 5px 9px;
+  border-radius: 100px; background: rgba(255,255,255,0.88); color: var(--color-accent-dark);
+  font-size: 0.59rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
+  backdrop-filter: blur(6px); opacity: 0; transform: translateY(8px);
+}
+.product-card--visible .product-card__brand { animation: detailAssemble 0.5s ease calc(var(--card-index) * 90ms + 430ms) forwards; }
+.product-card__body > * { opacity: 0; transform: translateY(12px); }
+.product-card--visible .product-card__name { animation: detailAssemble 0.5s ease calc(var(--card-index) * 90ms + 460ms) forwards; }
+.product-card--visible .product-card__desc { animation: detailAssemble 0.5s ease calc(var(--card-index) * 90ms + 540ms) forwards; }
+.product-card--visible .product-card__footer { animation: detailAssemble 0.5s ease calc(var(--card-index) * 90ms + 620ms) forwards; }
+@keyframes detailAssemble { to { opacity: 1; transform: translateY(0); } }
 
 .product-card__badge {
   position: absolute; top: 12px; left: 12px; padding: 4px 10px;
@@ -637,6 +673,12 @@ textarea.form-control { resize: vertical; min-height: 86px; }
   .cart-item { grid-template-columns: 68px 1fr; }
   .cart-item__actions { flex-direction: row; align-items: center; grid-column: 1/-1; justify-content: space-between; }
   .values-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  .product-card { opacity: 1; transform: none; }
+  .product-card__image-wrap img, .product-card__brand, .product-card__body > * { opacity: 1; transform: none; }
 }
 
 @media (max-width: 480px) {

@@ -152,25 +152,33 @@ function renderProducts(products) {
   grid.innerHTML = "";
   if (!products.length) { noProducts.style.display = "block"; return; }
   noProducts.style.display = "none";
-  products.forEach(p => grid.appendChild(createCard(p)));
+  products.forEach((p, index) => {
+    const card = createCard(p, index);
+    grid.appendChild(card);
+  });
+  requestAnimationFrame(() => {
+    grid.querySelectorAll(".product-card").forEach(card => card.classList.add("product-card--visible"));
+  });
 }
 
-function createCard(p) {
+function createCard(p, index = 0) {
   const outOfStock = p.stock <= 0;
   const lowStock = p.stock > 0 && p.stock <= 5;
   const isNew = p.createdAt && (Date.now() - p.createdAt.toMillis() < 7 * 24 * 60 * 60 * 1000);
 
   const card = document.createElement("div");
   card.className = "product-card";
+  card.style.setProperty("--card-index", index);
   card.innerHTML = `
     <div class="product-card__image-wrap">
+      <span class="product-card__brand">Hareem Istanbul</span>
       ${outOfStock ? '<span class="product-card__badge badge--out">Nema na zalihi</span>' : lowStock ? '<span class="product-card__badge badge--low">Malo na zalihi</span>' : isNew ? '<span class="product-card__badge badge--new">Novo</span>' : ""}
       <img src="${escapeHtml(p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" loading="lazy"
         onerror="this.style.display='none';this.parentElement.style.background='var(--color-bg-muted)'" />
     </div>
     <div class="product-card__body">
       <div class="product-card__name">${escapeHtml(p.name)}</div>
-      <div class="product-card__desc">${escapeHtml(p.description || "")}</div>
+      <div class="product-card__desc">${escapeHtml(p.description || "Mirisni potpis Hareem Istanbul kolekcije.")}</div>
       <div class="product-card__footer">
         <span class="product-card__price">${formatPrice(p.price)}</span>
         <button class="product-card__add" data-id="${p.id}" aria-label="Dodaj u korpu" ${outOfStock ? "disabled" : ""}>

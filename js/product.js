@@ -55,7 +55,7 @@ function renderProduct(p) {
         ${images.length > 1 ? `<div class="gallery-thumbs" id="thumbs">${thumbsHtml}</div>` : ""}
       </div>
       <div class="product-info">
-        ${p.category ? `<div class="product-info__category">${escapeHtml(p.category)}</div>` : ""}
+        <div class="product-info__category">Hareem Istanbul${p.category ? ` · ${escapeHtml(p.category)}` : ""}</div>
         <h1 class="product-info__name heading-serif">${escapeHtml(p.name)}</h1>
         <div class="product-info__price">${formatPrice(p.price)}</div>
         <div class="product-info__divider"></div>
