@@ -5,6 +5,65 @@ import { formatPrice, showToast, escapeHtml, initScrollHeader } from "./utils.js
 
 initScrollHeader();
 updateCartBadge();
+initScentShowcase();
+initRevealAnimations();
+
+function initScentShowcase() {
+  const carousel = document.getElementById("scent-carousel");
+  const track = document.getElementById("scent-track");
+  const slides = [...document.querySelectorAll(".scent-slide")];
+  const dots = document.getElementById("scent-dots");
+  const previous = document.getElementById("scent-prev");
+  const next = document.getElementById("scent-next");
+  if (!carousel || !track || !slides.length || !dots || !previous || !next) return;
+
+  let current = 0;
+  let timer;
+  slides.forEach((_, index) => {
+    const dot = document.createElement("button");
+    dot.className = `scent-carousel__dot${index === 0 ? " active" : ""}`;
+    dot.type = "button";
+    dot.setAttribute("aria-label", `Prikaži miris ${index + 1}`);
+    dot.addEventListener("click", () => showSlide(index));
+    dots.appendChild(dot);
+  });
+
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    slides.forEach((slide, slideIndex) => slide.classList.toggle("scent-slide--active", slideIndex === current));
+    dots.querySelectorAll("button").forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === current));
+    restartTimer();
+  }
+
+  function restartTimer() {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => showSlide(current + 1), 6000);
+  }
+
+  previous.addEventListener("click", () => showSlide(current - 1));
+  next.addEventListener("click", () => showSlide(current + 1));
+  carousel.addEventListener("mouseenter", () => window.clearInterval(timer));
+  carousel.addEventListener("mouseleave", restartTimer);
+  restartTimer();
+}
+
+function initRevealAnimations() {
+  const revealItems = document.querySelectorAll(".reveal-on-scroll");
+  if (!("IntersectionObserver" in window)) {
+    revealItems.forEach(item => item.classList.add("is-visible"));
+    return;
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealItems.forEach(item => observer.observe(item));
+}
 
 const grid = document.getElementById("products-grid");
 const noProducts = document.getElementById("no-products");
