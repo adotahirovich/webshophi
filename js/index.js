@@ -177,8 +177,16 @@ function createCard(p, index = 0) {
     <div class="product-card__image-wrap">
       <span class="product-card__brand"><img src="/hiscc.jpg" alt="" /> Hareem Istanbul</span>
       ${outOfStock ? '<span class="product-card__badge badge--out">Nema na zalihi</span>' : lowStock ? '<span class="product-card__badge badge--low">Malo na zalihi</span>' : isNew ? '<span class="product-card__badge badge--new">Novo</span>' : ""}
-      <img src="${escapeHtml(p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" loading="lazy"
+      <img class="product-card__product-image" src="${escapeHtml(p.images?.[0] || "")}" alt="${escapeHtml(p.name)}" loading="lazy"
         onerror="this.style.display='none';this.parentElement.style.background='var(--color-bg-muted)'" />
+      <div class="product-card__reveal" aria-hidden="true">
+        <span class="product-card__reveal-hint">Povuci i otkrij</span>
+        <div class="product-card__details">
+          <span class="product-card__detail"><b>Jačina</b>${escapeHtml(p.profile?.intensity || "Srednja")}</span>
+          <span class="product-card__detail"><b>Trajanje</b>${escapeHtml(p.profile?.longevity || "8 sati")}</span>
+          <span class="product-card__detail"><b>Karakter</b>${escapeHtml(p.profile?.mood || "Elegantna")}</span>
+        </div>
+      </div>
     </div>
     <div class="product-card__body">
       <div class="product-card__name">${escapeHtml(p.name)}</div>
@@ -192,21 +200,68 @@ function createCard(p, index = 0) {
     </div>
   `;
 
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let hasDragged = false;
+  let dragging = false;
+
+  card.addEventListener("pointerdown", e => {
+    if (e.target.closest(".product-card__add")) return;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    hasDragged = false;
+    dragging = true;
+    card.classList.add("product-card--dragging");
+    card.setPointerCapture(e.pointerId);
+  });
+
   card.addEventListener("pointermove", e => {
     const bounds = card.getBoundingClientRect();
-    const x = (e.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (e.clientY - bounds.top) / bounds.height - 0.5;
-    card.style.setProperty("--image-rotate-y", `${x * 12}deg`);
-    card.style.setProperty("--image-rotate-x", `${y * -12}deg`);
-    card.style.setProperty("--image-scale", "1.07");
+    if (!dragging) {
+      const x = (e.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (e.clientY - bounds.top) / bounds.height - 0.5;
+      card.style.setProperty("--image-rotate-y", `${x * 12}deg`);
+      card.style.setProperty("--image-rotate-x", `${y * -12}deg`);
+      card.style.setProperty("--image-scale", "1.07");
+      return;
+    }
+    const distanceX = e.clientX - dragStartX;
+    const distanceY = e.clientY - dragStartY;
+    const distance = Math.min(1, Math.hypot(distanceX, distanceY) / 110);
+    hasDragged = hasDragged || Math.abs(distanceX) + Math.abs(distanceY) > 6;
+    card.style.setProperty("--image-rotate-y", `${Math.max(-32, Math.min(32, distanceX / 2))}deg`);
+    card.style.setProperty("--image-rotate-x", `${Math.max(-20, Math.min(20, distanceY / -2))}deg`);
+    card.style.setProperty("--image-scale", `${1 + distance * 0.12}`);
+    card.classList.toggle("product-card--reveal-1", distance > 0.18);
+    card.classList.toggle("product-card--reveal-2", distance > 0.42);
+    card.classList.toggle("product-card--reveal-3", distance > 0.7);
   });
-  card.addEventListener("pointerleave", () => {
+
+  const releaseDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    card.classList.remove("product-card--dragging", "product-card--reveal-1", "product-card--reveal-2", "product-card--reveal-3");
     card.style.setProperty("--image-rotate-y", "0deg");
     card.style.setProperty("--image-rotate-x", "0deg");
     card.style.setProperty("--image-scale", "1");
+    if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId);
+  };
+  card.addEventListener("pointerup", releaseDrag);
+  card.addEventListener("pointercancel", releaseDrag);
+  card.addEventListener("pointerleave", () => {
+    if (!dragging) {
+      card.style.setProperty("--image-rotate-y", "0deg");
+      card.style.setProperty("--image-rotate-x", "0deg");
+      card.style.setProperty("--image-scale", "1");
+    }
   });
 
   card.addEventListener("click", (e) => {
+    if (hasDragged) {
+      e.preventDefault();
+      hasDragged = false;
+      return;
+    }
     if (e.target.closest(".product-card__add")) {
       e.stopPropagation();
       if (!outOfStock) {
